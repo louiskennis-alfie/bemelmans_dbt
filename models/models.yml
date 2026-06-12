@@ -1,0 +1,135 @@
+models:
+  - name: dim_customer_categories
+    columns:
+      - name: customer_category_id
+        tests:
+          - dbt_constraints.primary_key 
+      - name: customer_category_name
+        tests:
+          - not_null
+  
+  - name: dim_customers
+    columns:
+      - name: customer_id
+        tests:
+          - dbt_constraints.primary_key 
+      - name: customer_name
+        tests:
+          - not_null
+  - name: bridge_customer_categories
+    columns:
+      - name: customer_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('dim_customers')
+              pk_column_name: customer_id
+      - name: customer_category_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('dim_customer_categories')
+              pk_column_name: customer_category_id
+
+  - name: dim_project_status
+    columns:
+      - name: project_status_id
+        tests:
+          - dbt_constraints.primary_key 
+      - name: project_status_name
+        tests:
+          - not_null
+  
+  - name: dim_project_types
+    columns:
+      - name: project_type_id
+        tests:
+          - dbt_constraints.primary_key 
+      - name: project_type_name
+        tests:
+          - not_null
+
+  - name: fact_projects
+    columns:
+      - name: project_id
+        tests:
+          - dbt_constraints.primary_key
+      - name: reference
+        tests:
+          - not_null
+      - name: customer_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('dim_customers')
+              pk_column_name: customer_id
+      - name: project_status_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('dim_project_status')
+              pk_column_name: project_status_id
+      - name: project_type_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('dim_project_types')
+              pk_column_name: project_type_id
+      - name: renderer_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('dim_customers')
+              pk_column_name: customer_id
+      - name: architect_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('dim_customers')
+              pk_column_name: customer_id
+      - name: engineering_office_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('dim_customers')
+              pk_column_name: customer_id
+  - name: fact_quotes
+    columns:
+      - name: quote_id
+        tests:
+          - dbt_constraints.primary_key
+      - name: project_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('fact_projects')
+              pk_column_name: project_id
+      - name: customer_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('dim_customers')
+              pk_column_name: customer_id
+  
+  - name: fact_quote_details
+    columns:
+      - name: quote_detail_id
+        tests:
+          - dbt_constraints.primary_key
+      - name: quote_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('fact_quotes')
+              pk_column_name: quote_id
+  
+  - name: fact_accountings
+    columns:
+      - name: accounting_id
+        tests:
+          - dbt_constraints.primary_key
+
+  - name: fact_accounting_lines
+    columns:
+      - name: accounting_line_id
+        tests:
+          - dbt_constraints.primary_key
+      - name: accounting_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('fact_accountings')
+              pk_column_name: accounting_id
+      - name: project_id
+        tests:
+          - dbt_constraints.foreign_key:
+              pk_table_name: ref('fact_projects')
+              pk_column_name: project_id

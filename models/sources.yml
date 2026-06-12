@@ -1,0 +1,68 @@
+sources:
+  - name: gestion_biblio
+    database: bemelmans_dw
+    schema: gestion_biblio
+    tables:
+      - name: types_travaux
+      - name: profils
+      - name: caillebotis
+      - name: pieces
+      - name: matieres
+      - name: toles
+      - name: zzz_BLS__din
+      - name: BLS__qualites
+      - name: BLS__produits
+
+  - name: gestion_gestion
+    database: bemelmans_dw
+    schema: gestion_gestion
+    tables:
+      - name: entreprises
+      - name: travaux
+      - name: TRAVAUX__etats
+      - name: REPERTOIRE__affectations
+      - name: REPERTOIRE__categories
+      - name: personnels
+      - name: imputations_a2
+      - name: imputations_b2
+      - name: imputations_ouvriers
+      - name: imputations_m
+      - name: devises
+      - name: bdc
+      - name: DIVERS__factures
+  
+  - name: gestion_devis
+    database: bemelmans_dw
+    schema: gestion_devis
+    tables:
+      - name: devis
+      - name: rubriques
+      - name: objets
+      - name: actions_a
+      - name: actions_b
+      - name: lots
+      - name: prix_objets
+  
+  - name: gestion_execution
+    database: bemelmans_dw
+    schema: gestion_execution
+    tables:
+      - name: executions
+      - name: lots
+      - name: offres
+      - name: ensembles
+      - name: assemblages
+      - name: objets
+      - name: prix_objets
+      - name: rubriques
+      - name: packs
+      - name: boulons
+      - name: bls_prix
+
+
+  - name: bob50
+    database: bemelmans_dw
+    schema: bob50
+    tables:
+      - name: ac_compan
+      - name: ac_ahisto

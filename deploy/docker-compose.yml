@@ -1,0 +1,39 @@
+services:
+  dbt-webhook:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: bemelmans/dbt-webhook:latest
+    environment:
+      # Profil auto : lu depuis dbt_project.yml (profile: ...)
+      # Override si besoin :
+      DBT_PROFILE_NAME: bemelmans_dbt
+      # Cible & params dbt
+      DBT_THREADS: "4"
+      DBT_SSLMODE: "prefer"
+      DBT_TYPE: "postgres"
+
+      # Connexion warehouse
+      DBT_HOST: "${DBT_HOST}"
+      DBT_PORT: "${DBT_PORT}"
+      DBT_USER: "${DBT_USER}"
+      DBT_PASSWORD: "${DBT_PASSWORD}"
+      DBT_DBNAME: "${DBT_DBNAME}"
+      DBT_SCHEMA: "${DBT_SCHEMA}"
+      DBT_TARGET: "prod"
+
+      # Où écrire profiles.yml
+      DBT_PROFILES_DIR: "/app/profiles"
+
+      # Webhook
+      WEBHOOK_TOKEN: "${WEBHOOK_TOKEN}"
+
+      # Régénérer le profiles.yml à chaque démarrage ? (0/1)
+      FORCE_REWRITE_PROFILES: "1"
+
+    # Pas de bind-mount en prod -> image autosuffisante
+    # volumes: []
+
+    ports:
+      - "${PORT:-8080}:8080"
+    restart: unless-stopped

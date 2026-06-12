@@ -1,0 +1,93 @@
+
+target/
+dbt_packages/
+logs/
+
+# -------------------------------------------------------------------
+# OS / IDE
+# -------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# -------------------------------------------------------------------
+# Python / venv / cache
+# -------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+*.log
+*.tmp
+*.bak
+*.old
+*.orig
+*.out
+*.err
+
+# Environnements virtuels
+.venv/
+venv/
+ENV/
+env/
+
+# -------------------------------------------------------------------
+# DBT
+# -------------------------------------------------------------------
+# Artefacts dbt
+target/
+dbt_modules/
+logs/
+manifest.json
+run_results.json
+*.dbt
+
+# Fichiers sensibles ou générés
+profiles.yml
+/profiles/
+profiles_backup.yml
+
+# -------------------------------------------------------------------
+# Docker / Compose
+# -------------------------------------------------------------------
+# Volumes & données locales
+docker-data/
+data/
+volumes/
+
+# Images et caches temporaires
+*.tar
+*.pid
+*.sock
+
+# -------------------------------------------------------------------
+# Deploy (scripts temporaires, fichiers générés à runtime)
+# -------------------------------------------------------------------
+deploy/__pycache__/
+deploy/*.log
+deploy/*.pid
+deploy/*.tmp
+deploy/*.bak
+deploy/.env
+deploy/.DS_Store
+
+# -------------------------------------------------------------------
+# Environnements / Secrets
+# -------------------------------------------------------------------
+.env
+.env.*
+*.env.local
+*.envrc
+secrets.yml
+*.pem
+*.key
+*.crt
+*.p12
