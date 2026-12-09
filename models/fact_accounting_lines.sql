@@ -1,33 +1,43 @@
 {{
     config(
         materialized = 'incremental',
-        unique_key = 'accounting_line_id'
+        unique_key = 'accounting_line_id',
+        incremental_strategy = 'delete+insert'
     )
 }}
 
-WITH fact_accounting_lines AS (
+WITH source_lines AS (
     SELECT
-        CONCAT(headers.accounting_id, '_', lines.horderno) AS accounting_line_id,
-        headers.accounting_id AS accounting_id,
-        horderno AS line_number,
-        hrem as description,
-        hid as general_ledger_account,
-        hcussup as customer_supplier,
-        projects.project_id AS project_id,
-        hamount as amount,
-        lines.modifiedon::date AS updated_at
+        lines.*,
+        CONCAT('bob50_', TRIM(lines.hdbk), '_', lines.hyear, '_', lines.hmonth, '_', lines.hdocno) AS accounting_id,
+        ROW_NUMBER() OVER (
+            PARTITION BY TRIM(lines.hdbk), lines.hyear, lines.hmonth, lines.hdocno, lines.horderno
+            ORDER BY lines.modifiedon DESC
+        ) AS rn
     FROM {{ source('bob50', 'ac_ahisto') }} AS lines
-    LEFT JOIN {{ ref('fact_accountings') }} AS headers ON 
-        CONCAT('bob50_', TRIM(lines.hdbk), '_', lines.hyear, '_', lines.hmonth, '_', lines.hdocno) = headers.accounting_id
-    LEFT JOIN {{ ref('fact_projects') }} as projects ON 
-        projects.reference = cost_chantiers
-    WHERE
-        lines.hyear >= 2020
+    WHERE lines.hyear >= 2020
+    {% if is_incremental() %}
+        AND lines.modifiedon >= (SELECT MAX(updated_at) FROM {{ this }})
+    {% endif %}
+),
+
+fact_accounting_lines AS (
+    SELECT
+        CONCAT(lines.accounting_id, '_', lines.horderno) AS accounting_line_id,
+        headers.accounting_id AS accounting_id,
+        lines.horderno AS line_number,
+        lines.hrem AS description,
+        lines.hid AS general_ledger_account,
+        lines.hcussup AS customer_supplier,
+        projects.project_id AS project_id,
+        lines.hamount AS amount,
+        lines.modifiedon AS updated_at          -- timestamp, plus de ::date
+    FROM source_lines AS lines
+    LEFT JOIN {{ ref('fact_accountings') }} AS headers
+        ON lines.accounting_id = headers.accounting_id
+    LEFT JOIN {{ ref('fact_projects') }} AS projects
+        ON projects.reference = lines.cost_chantiers
+    WHERE lines.rn = 1
 )
 
-SELECT *
-FROM fact_accounting_lines
-
-{% if is_incremental() %}
-    WHERE updated_at > (SELECT MAX(updated_at) FROM {{ this }})
-{% endif %}
+SELECT * FROM fact_accounting_lines
